@@ -1,0 +1,26 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Compilar (com tentativas automaticas)
+        run: |
+          for i in 1 2 3 4; do
+            gradle build && exit 0
+            echo "Tentativa $i falhou. Aguardando 90s..."
+            sleep 90
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eldrath-mod
+          path: build/libs/
