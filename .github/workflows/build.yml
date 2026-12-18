@@ -12,11 +12,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-      - name: Compilar (com tentativas automaticas)
+      - name: Compilar (repete so se for falha de download)
         run: |
           for i in 1 2 3 4; do
-            gradle build && exit 0
-            echo "Tentativa $i falhou. Aguardando 90s..."
+            if gradle build 2>&1 | tee build-log.txt; then exit 0; fi
+            if grep -q "error:" build-log.txt; then
+              echo "Erro de codigo encontrado, sem repetir."
+              exit 1
+            fi
+            echo "Falha de download. Tentativa $i. Aguardando 90s..."
             sleep 90
           done
           exit 1
